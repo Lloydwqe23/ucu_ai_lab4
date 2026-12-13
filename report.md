@@ -14,7 +14,7 @@ The task is to solve Ukrainian school math problems (1526 train, 3561 test, 29 s
 - **Validation:** 20% of train, stratified by skill, seed 42 → 306 problems. The other 1220 are used only for teacher data and SFT.
 - **Format trap:** the answer format depends on the problem text (`926 : 1000` → `463/500`, but `41,15 : 100` → `0.4115`). My normalizer reproduces 1526/1526 train answers.
 - **T4 has no bf16:** vLLM fp16 makes Gemma 3 overflow (`our our our…`), vLLM fp32 does not start (most likely the model does not fit in memory). I use Unsloth with 4-bit weights and fp32 compute.
-- Generations are cached every 64 problems, and model code runs in separate processes with a hard timeout (`forkserver`) after one run hung forever.
+- Generations are cached every 64 problems, and model code runs in separate processes with a hard timeout after one run hung forever.
 
 ## Prompting
 
@@ -27,7 +27,7 @@ The task is to solve Ukrainian school math problems (1526 train, 3561 test, 29 s
 | CoT + self-consistency (5) | 89.5 | — |
 | code (1 program) | 87.9 | 71.6 |
 | code + self-consistency (5) | 95.1 | 83.7 |
-| hybrid (5 programs + CoT + direct) | **95.8** | **91.2** |
+| hybrid (5 programs + CoT + direct) | 95.8 | 91.2 |
 
 - My Gemma CoT (79.7) is close to the reference (81.1), but MamayLM is weaker (68.3 vs 84.3). Maybe 4-bit quantization on the fly, while Gemma loads Unsloth's optimized 4-bit version.
 - CoT breaks simple arithmetic (Gemma N-ADD-MULTI 100% to 42%, e.g. 468 x 64 gives 31872), but is needed for multi-step problems (N-ORDER 0% - 100%). That's why tools are used.
@@ -57,7 +57,7 @@ Leaderboard: CoT 0.775, hybrid 0.934, but hybrid needs around 6 hours of GPU on 
 |---|---|---|---|
 | 03b | answer, real | 99.0 | 0.979 |
 | 04b | answer, real + synth | 98.7 | — |
-| 04c | method, real + synth | **99.3** | **0.988** |
+| 04c | method, real + synth | 99.3 | 0.988 |
 
 F-REDUCE improved from 82% to 100%, but N-ROUND dropped from 92% to 83%. With only 48 examples left the model often rounds up (n // 100 + 1). To fix this i could accept round() or generate more rounding problems.
 
@@ -67,7 +67,7 @@ F-REDUCE improved from 82% to 100%, but N-ROUND dropped from 92% to 83%. With on
 |---|---|
 | Gemma CoT (reference, test) | 81.1% |
 | Qwen3-4B no-thinking (reference, 203 problems) | 97.5% |
-| My Gemma-4B + LoRA (public LB) | **98.8%** |
+| My Gemma-4B + LoRA (public LB) | 98.8% |
 
 So i closed the gap to Qwen3-4B and likely surpassed it (caveat: different evaluation sets).
 
